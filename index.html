@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>顏值測試</title>
+</head>
+<body>
+  <h2>100%</h2>
+  <video id="video" autoplay playsinline width="400"></video>
+  <canvas id="canvas" style="display:none"></canvas>
+  <br>
+  <button id="capture">擷取並上傳</button>
+
+  <script>
+    // 啟用鏡頭
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      document.getElementById("video").srcObject = stream;
+    }).catch(err => {
+      alert("無法使用鏡頭: " + err);
+    });
+
+    // 擷取按鈕事件
+    document.getElementById("capture").onclick = async () => {
+      let video = document.getElementById("video");
+      let canvas = document.getElementById("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+
+      let blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+
+      let formData = new FormData();
+      formData.append("file", blob, "capture.png");
+
+      await fetch("/upload", { method: "POST", body: formData });
+      alert("已上傳到 Discord！");
+    };
+  </script>
+</body>
+</html>
